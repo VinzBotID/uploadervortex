@@ -1,76 +1,1056 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090711">
-  <meta name="description" content="Vortex Uploader - Upload image and audio files to direct URLs.">
-  <title>Vortex Uploader</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/public/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Uploader Vortex</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  /* ====== VARIABEL DARK MODE ====== */
+  :root {
+    --bg: #030008;
+    --card-bg: rgba(20, 15, 35, 0.55);
+    --card-border: rgba(120, 80, 255, 0.2);
+    --text: #ffffff;
+    --text-dim: #a49bc4;
+    --purple: #8a2be2;
+    --blue: #1e90ff;
+    --gradient: linear-gradient(135deg, #1e90ff 0%, #8a2be2 100%);
+    --icon-bg: linear-gradient(135deg, #0fb2e6 0%, #0b7ba3 100%);
+    --success: #30d158;
+    --error: #ff453a;
+    --menu-bg: rgba(10, 8, 20, 0.85);
+    --btn-bg: rgba(30, 144, 255, 0.1);
+    --btn-border: rgba(30, 144, 255, 0.25);
+    --btn-icon: #1e90ff;
+  }
+
+  /* ====== VARIABEL LIGHT MODE ====== */
+  body.light-mode {
+    --bg: #eaf0fa;
+    --card-bg: rgba(255, 255, 255, 0.65);
+    --card-border: rgba(138, 43, 226, 0.15);
+    --text: #121021;
+    --text-dim: #5d5a75;
+    --menu-bg: rgba(255, 255, 255, 0.9);
+    --btn-bg: rgba(30, 144, 255, 0.12);
+    --btn-border: rgba(30, 144, 255, 0.25);
+    --btn-icon: #1e90ff;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    padding: 20px 16px 40px;
+    transition: background 0.6s ease, color 0.4s ease;
+  }
+
+  /* =================================================================
+     BACKGROUND GALAKSI ANIMASI
+     ================================================================= */
+  .galaxy-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    transition: opacity 0.8s ease;
+  }
+  body.light-mode .galaxy-bg { opacity: 0.25; } /* Redupkan galaksi saat light mode */
+
+  /* Awan Nebula (Bergerak Lambat) */
+  .nebula {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.6;
+  }
+  .nebula-1 {
+    width: 60vw; height: 60vw;
+    background: radial-gradient(circle, #8a2be2 0%, transparent 70%);
+    top: -20%; left: -20%;
+    animation: drift1 25s ease-in-out infinite alternate;
+  }
+  .nebula-2 {
+    width: 50vw; height: 50vw;
+    background: radial-gradient(circle, #1e90ff 0%, transparent 70%);
+    bottom: -10%; right: -15%;
+    animation: drift2 30s ease-in-out infinite alternate;
+  }
+  .nebula-3 {
+    width: 45vw; height: 45vw;
+    background: radial-gradient(circle, #ff006e 0%, transparent 70%);
+    top: 40%; left: 30%;
+    opacity: 0.35;
+    animation: drift3 22s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift1 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(15vw, 10vh) scale(1.2); }
+  }
+  @keyframes drift2 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-15vw, -10vh) scale(1.15); }
+  }
+  @keyframes drift3 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-10vw, 15vh) scale(1.25); }
+  }
+
+  /* Lapisan Bintang Bergerak (Parallax) */
+  #starsCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* =================================================================
+     LAYOUT KONTEN
+     ================================================================= */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center;
+    position: relative;
+    padding-top: 10px;
+    margin-bottom: 30px;
+  }
+
+  .header-btns {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+  }
+
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--btn-bg);
+    border: 1px solid var(--btn-border);
+    color: var(--btn-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn svg { width: 22px; height: 22px; }
+
+  /* Logo Section */
+  .logo-container {
+    position: relative;
+    width: 130px;
+    height: 130px;
+    margin: 30px auto 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .logo-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px dashed rgba(30, 144, 255, 0.4);
+    animation: spin 20s linear infinite;
+  }
+  .logo-ring::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 2px solid rgba(138, 43, 226, 0.3);
+    box-shadow: 0 0 20px rgba(138, 43, 226, 0.2);
+  }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+
+  .logo-inner {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: #000;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 30px rgba(138, 43, 226, 0.5);
+    border: 2px solid rgba(30, 144, 255, 0.5);
+    z-index: 2;
+  }
+  .logo-inner img { width: 100%; height: 100%; object-fit: cover; }
+
+  .header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #3a86ff, #8338ec, #ff006e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    transition: text-shadow 0.4s ease;
+  }
+  body:not(.light-mode) .header h1 { text-shadow: 0 0 25px rgba(138, 43, 226, 0.4); }
+
+  .header p {
+    font-size: 14px;
+    color: var(--text-dim);
+    font-weight: 500;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  /* ===== AREA UPLOAD ===== */
+  .upload-box {
+    background: var(--card-bg);
+    border: 1px dashed var(--card-border);
+    border-radius: 20px;
+    padding: 30px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 24px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .upload-box:active { transform: scale(0.98); }
+  .upload-box.dragover {
+    border-color: var(--blue);
+    background: rgba(30, 144, 255, 0.1);
+    box-shadow: 0 0 20px rgba(30, 144, 255, 0.2);
+  }
+
+  .upload-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
+    background: var(--gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    box-shadow: 0 8px 20px rgba(138, 43, 226, 0.3);
+  }
+  .upload-icon svg { width: 24px; height: 24px; color: white; }
+
+  .upload-box h3 { font-size: 16px; margin-bottom: 4px; font-weight: 600; }
+  .upload-box p { font-size: 12px; color: var(--text-dim); }
+
+  /* ===== LIST FILE ===== */
+  .file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .card-item {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    animation: slideIn 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-item.error-item { border-color: rgba(255, 69, 58, 0.4); }
+
+  .item-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: var(--icon-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(15, 178, 230, 0.3);
+  }
+  .item-icon img { width: 100%; height: 100%; object-fit: cover; }
+  .item-icon svg { width: 24px; height: 24px; color: white; }
+  .error-item .item-icon { background: linear-gradient(135deg, #ff453a, #990000); box-shadow: 0 4px 12px rgba(255, 69, 58, 0.3); }
+
+  .item-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  
+  .item-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+  
+  .item-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-sub.url { color: var(--blue); text-decoration: none; }
+  .item-sub.error { color: var(--error); }
+
+  .item-arrow {
+    color: var(--text-dim);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .item-arrow svg { width: 16px; height: 16px; }
+
+  /* Progress */
+  .progress-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    z-index: 10;
+  }
+  .progress-overlay.active { display: flex; }
+  
+  .progress-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--blue);
+    min-width: 45px;
+  }
+  
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(128, 128, 128, 0.2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--gradient);
+    border-radius: 3px;
+    transition: width 0.2s linear;
+  }
+
+  /* Tombol Utama */
+  .btn-upload {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--gradient);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(138, 43, 226, 0.4);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-upload::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.2), transparent);
+    pointer-events: none;
+  }
+  .btn-upload:active:not(:disabled) { transform: scale(0.97); }
+  .btn-upload:disabled {
+    opacity: 0.5;
+    box-shadow: none;
+    background: var(--card-bg);
+    color: var(--text-dim);
+  }
+
+  .btn-copy {
+    background: rgba(48, 209, 88, 0.15);
+    color: var(--success);
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 8px;
+  }
+  .btn-copy:active { transform: scale(0.9); }
+
+  /* ===== TOAST ===== */
+  .toast-wrap {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: calc(100% - 32px);
+    max-width: 400px;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    animation: toastIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    color: var(--text);
+  }
+  .toast.hide { animation: toastOut 0.3s forwards; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-20px) scale(0.9); } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(-20px) scale(0.9); } }
+  
+  .toast-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .toast.error .toast-icon { background: rgba(255, 69, 58, 0.2); color: var(--error); }
+  .toast.success .toast-icon { background: rgba(48, 209, 88, 0.2); color: var(--success); }
+  .toast.info .toast-icon { background: rgba(30, 144, 255, 0.2); color: var(--blue); }
+  
+  .toast-content { flex: 1; }
+  .toast-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .toast-msg { font-size: 12px; color: var(--text-dim); line-height: 1.4; }
+
+  /* ===== SIDEBAR MENU ===== */
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 80vw;
+    background: var(--menu-bg);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-right: 1px solid var(--card-border);
+    z-index: 1001;
+    transform: translateX(-100%);
+    transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 20px 0 50px rgba(0,0,0,0.4);
+  }
+  .sidebar.active { transform: translateX(0); }
+
+  .sidebar-header {
+    padding: 24px 20px;
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sidebar-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2px solid var(--blue);
+    object-fit: cover;
+  }
+  .sidebar-title { font-size: 16px; font-weight: 700; color: var(--text); }
+
+  .sidebar-menu {
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text);
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+  .menu-item:hover, .menu-item:active { background: rgba(128, 128, 128, 0.1); }
+
+  .menu-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .menu-icon.wa { background: #25D366; color: white; }
+  .menu-icon.channel { background: #00a884; color: white; }
+  .menu-icon svg { width: 20px; height: 20px; }
+
+  .menu-info { flex: 1; min-width: 0; }
+  .menu-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .menu-desc { font-size: 11.5px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
 </head>
 <body>
-  <div class="ambient"></div>
-  <header class="topbar">
-    <a class="brand" href="/"><span class="brand-mark">V</span><span>VORTEX <b>UPLOADER</b><small>MEDIA HOSTING CENTER</small></span></a>
-    <span class="online"><i></i> SYSTEM ONLINE</span>
-  </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="eyebrow">✦ SIMPLE · FAST · DIRECT</div>
-      <h1>UPLOAD YOUR<br><span>MEDIA FILES.</span></h1>
-      <p>Unggah gambar atau audio, lalu dapatkan direct URL yang siap digunakan di mana saja.</p>
-    </section>
+<!-- BACKGROUND GALAKSI -->
+<div class="galaxy-bg">
+  <div class="nebula nebula-1"></div>
+  <div class="nebula nebula-2"></div>
+  <div class="nebula nebula-3"></div>
+  <canvas id="starsCanvas"></canvas>
+</div>
 
-    <section class="upload-card">
-      <div class="tabs" role="tablist">
-        <button class="tab active" data-kind="image" type="button"><span>▧</span> IMAGE</button>
-        <button class="tab" data-kind="audio" type="button"><span>♫</span> AUDIO</button>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <img src="https://clooud.my.id/uploder/uploads/profile.png" alt="Logo" class="sidebar-logo">
+    <div class="sidebar-title">Sosial Media Vortex</div>
+  </div>
+  
+  <div class="sidebar-menu">
+    <a href="https://wa.me/627875761399" target="_blank" class="menu-item">
+      <div class="menu-icon wa">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31c-.82-1.31-1.25-2.83-1.25-4.38 0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24s-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg>
       </div>
-      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Pilih atau jatuhkan file">
-        <div class="upload-icon" id="uploadIcon">↥</div>
-        <h2 id="dropTitle">Drop your image here</h2>
-        <p id="dropHint">atau klik untuk memilih file dari perangkat</p>
-        <span class="formats" id="formats">JPG · JPEG · PNG · WEBP · GIF · Maks. 10 MB</span>
-        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
-        <button class="choose-btn" id="chooseBtn" type="button">PILIH FILE</button>
+      <div class="menu-info">
+        <div class="menu-title">Nomor WhatsApp</div>
+        <div class="menu-desc">Nomor Utama Vortex</div>
       </div>
-
-      <div class="file-preview" id="filePreview" hidden>
-        <div class="file-info">
-          <div class="file-symbol" id="fileSymbol">▧</div>
-          <div class="file-text"><strong id="fileName">file.png</strong><small id="fileSize">0 KB</small></div>
-          <button id="removeFile" class="remove-btn" type="button" aria-label="Hapus file">×</button>
-        </div>
-        <img id="imagePreview" alt="Preview gambar" hidden>
-        <audio id="audioPreview" controls hidden></audio>
-        <div class="progress-track"><div id="progressBar"></div></div>
-        <div class="progress-label"><span id="progressText">Siap diunggah</span><span id="progressPercent">0%</span></div>
-        <button id="uploadBtn" class="upload-btn" type="button">UPLOAD SEKARANG <span>↗</span></button>
+    </a>
+    <a href="https://whatsapp.com/channel/0029Vb65oya2Jl8IkD5zyM2a" target="_blank" class="menu-item">
+      <div class="menu-icon channel">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.3-.8-.7-1.3-1.6-1.5-1.8-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4-.1-.5-.1-.2-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 .9-1 2.2s1 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 2.2.9 2.7.7 3.2.7.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.5-.3zM12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 4.9L2 22l5.2-1.3c1.4.8 3 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>
       </div>
-
-      <div class="result" id="result" hidden>
-        <div class="result-heading"><span>✓</span><div><strong>UPLOAD BERHASIL</strong><small>File kamu sudah tersedia secara online.</small></div></div>
-        <div class="url-row"><input id="resultUrl" readonly aria-label="URL hasil upload"><button id="copyBtn" type="button">COPY</button></div>
-        <div class="result-actions"><a id="openUrl" href="#" target="_blank" rel="noopener">BUKA FILE ↗</a><button id="uploadAnother" type="button">UPLOAD LAGI</button></div>
+      <div class="menu-info">
+        <div class="menu-title">Saluran WhatsApp Utama</div>
+        <div class="menu-desc">Info & Update Terbaru</div>
       </div>
-      <p class="notice" id="notice" role="status">Jangan unggah file pribadi atau file yang tidak kamu miliki hak untuk membagikannya.</p>
-    </section>
+    </a>
+    <a href="https://whatsapp.com/channel/0029VbDXqEIFMqrgoEZkl51W" target="_blank" class="menu-item">
+      <div class="menu-icon channel">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.3-.8-.7-1.3-1.6-1.5-1.8-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4-.1-.5-.1-.2-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 .9-1 2.2s1 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 2.2.9 2.7.7 3.2.7.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.5-.3zM12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 4.9L2 22l5.2-1.3c1.4.8 3 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-title">Saluran WhatsApp Stok</div>
+        <div class="menu-desc">Stok Akun All Game</div>
+      </div>
+    </a>
+  </div>
+</aside>
 
-    <section class="features">
-      <div><span>01</span><b>DIRECT URL</b><small>Link langsung ke file</small></div>
-      <div><span>02</span><b>FAST CDN</b><small>Distribusi melalui CDN</small></div>
-      <div><span>03</span><b>EASY API</b><small>Integrasi lintas bahasa</small></div>
-    </section>
+<!-- KONTEN UTAMA -->
+<div class="wrapper">
+  
+  <div class="header">
+    <div class="header-btns">
+      <button class="icon-btn" id="menuBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
 
-    <section class="api-note">
-      <div><span class="eyebrow">DEVELOPER CORNER</span><h2>READY FOR YOUR PROJECT?</h2><p>Endpoint penandatangan upload tersedia di <code>/api/sign</code>. Contoh integrasi PHP, cURL, Python, dan JavaScript dapat dibuat setelah domain Vercel kamu aktif.</p></div>
-      <span class="api-badge">REST API</span>
-    </section>
-  </main>
-  <footer>© 2026 VORTEX UPLOADER <span>POWERED BY CLOUDINARY</span></footer>
-  <script src="/public/script.js" defer></script>
+      <button class="icon-btn" id="themeToggle">
+        <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      </button>
+    </div>
+    
+    <div class="logo-container">
+      <div class="logo-ring"></div>
+      <div class="logo-inner">
+        <img src="https://clooud.my.id/uploder/uploads/profile.png" alt="Vortex Logo">
+      </div>
+    </div>
+    
+    <h1>UPLOADER VORTEX</h1>
+    <p>Image And Audio To Url By Vortex</p>
+  </div>
+
+  <div class="upload-box" id="dropZone">
+    <div class="upload-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+    </div>
+    <h3>Pilih Gambar/Audio</h3>
+    <p>Hanya Support Gambar & Audio</p>
+  </div>
+  
+  <input type="file" id="fileInput" accept="image/*,audio/mpeg,.mp3" multiple hidden>
+
+  <div class="file-list" id="fileList"></div>
+
+  <button class="btn-upload" id="uploadBtn" disabled>
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+    Upload Sekarang
+  </button>
+
+</div>
+
+<script>
+/* ================= STARFIELD CANVAS (GALAXY ANIMATION) ================= */
+const canvas = document.getElementById('starsCanvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+let shootingStars = [];
+let animationFrame;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  initStars();
+}
+
+function initStars() {
+  stars = [];
+  // Menyesuaikan jumlah bintang dengan ukuran layar
+  const numStars = Math.floor((canvas.width * canvas.height) / 4000);
+  
+  for (let i = 0; i < numStars; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      radius: Math.random() * 1.5 + 0.3, // Bintang kecil
+      speedX: (Math.random() - 0.5) * 0.2, // Gerak lambat horizontal
+      speedY: (Math.random() - 0.5) * 0.2, // Gerak lambat vertikal
+      opacity: Math.random(),
+      pulseSpeed: Math.random() * 0.02 + 0.005, // Kecepatan kedip
+      color: Math.random() > 0.8 ? '#bf5af2' : (Math.random() > 0.8 ? '#64d2ff' : '#ffffff') // Warna dominan putih, sedikit ungu/biru
+    });
+  }
+}
+
+function createShootingStar() {
+  if (Math.random() > 0.02) return; // Probabilitas muncul
+  
+  const startX = Math.random() * canvas.width;
+  const startY = Math.random() * canvas.height * 0.5; // Muncul di area atas
+  shootingStars.push({
+    x: startX,
+    y: startY,
+    length: Math.random() * 100 + 50,
+    speed: Math.random() * 8 + 4,
+    angle: Math.PI / 4 + (Math.random() - 0.5) * 0.2, // Kemiringan jatuh
+    opacity: 1
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 1. Gambar Bintang Diam/Melintas
+  stars.forEach(star => {
+    // Gerakan
+    star.x += star.speedX;
+    star.y += star.speedY;
+
+    // Reset posisi kalau keluar layar
+    if (star.x < 0) star.x = canvas.width;
+    if (star.x > canvas.width) star.x = 0;
+    if (star.y < 0) star.y = canvas.height;
+    if (star.y > canvas.height) star.y = 0;
+
+    // Animasi kedip
+    star.opacity += star.pulseSpeed;
+    if (star.opacity > 1 || star.opacity < 0.2) {
+      star.pulseSpeed *= -1;
+    }
+
+    // Gambar
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+    ctx.fillStyle = star.color;
+    ctx.globalAlpha = Math.max(0.1, star.opacity);
+    ctx.fill();
+  });
+
+  // 2. Gambar Bintang Jatuh (Shooting Star)
+  createShootingStar(); // Coba buat baru
+  for (let i = shootingStars.length - 1; i >= 0; i--) {
+    let ss = shootingStars[i];
+    
+    ctx.beginPath();
+    ctx.moveTo(ss.x, ss.y);
+    const endX = ss.x - Math.cos(ss.angle) * ss.length;
+    const endY = ss.y - Math.sin(ss.angle) * ss.length;
+    ctx.lineTo(endX, endY);
+    
+    const gradient = ctx.createLinearGradient(ss.x, ss.y, endX, endY);
+    gradient.addColorStop(0, `rgba(255, 255, 255, ${ss.opacity})`);
+    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    
+    ctx.strokeStyle = gradient;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Update posisi
+    ss.x += Math.cos(ss.angle) * ss.speed;
+    ss.y += Math.sin(ss.angle) * ss.speed;
+    ss.opacity -= 0.015; // Memudar
+
+    // Hapus kalau selesai
+    if (ss.opacity <= 0 || ss.x < -100 || ss.y > canvas.height + 100) {
+      shootingStars.splice(i, 1);
+    }
+  }
+
+  ctx.globalAlpha = 1; // Reset alpha
+  animationFrame = requestAnimationFrame(draw);
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+draw();
+
+/* ================= THEME TOGGLE ================= */
+const themeToggle = document.getElementById('themeToggle');
+const iconMoon = document.getElementById('iconMoon');
+const iconSun = document.getElementById('iconSun');
+const body = document.body;
+
+const savedTheme = localStorage.getItem('vortex_theme');
+if (savedTheme === 'light') {
+  body.classList.add('light-mode');
+  iconMoon.style.display = 'none';
+  iconSun.style.display = 'block';
+}
+
+themeToggle.addEventListener('click', () => {
+  body.classList.toggle('light-mode');
+  
+  if (body.classList.contains('light-mode')) {
+    localStorage.setItem('vortex_theme', 'light');
+    iconMoon.style.display = 'none';
+    iconSun.style.display = 'block';
+  } else {
+    localStorage.setItem('vortex_theme', 'dark');
+    iconMoon.style.display = 'block';
+    iconSun.style.display = 'none';
+  }
+});
+
+/* ================= SIDEBAR LOGIC ================= */
+const menuBtn = document.getElementById('menuBtn');
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+menuBtn.addEventListener('click', () => {
+  sidebar.classList.add('active');
+  sidebarOverlay.classList.add('active');
+});
+
+sidebarOverlay.addEventListener('click', () => {
+  sidebar.classList.remove('active');
+  sidebarOverlay.classList.remove('active');
+});
+
+/* ================= UPLOADER LOGIC ================= */
+const UPLOAD_URL = "https://clooud.my.id/uploder/";
+
+const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/jpg', 'audio/mpeg', 'audio/mp3'];
+const ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp3'];
+const MAX_SIZE_MB = 25;
+const MAX_SIZE = MAX_SIZE_MB * 1024 * 1024;
+
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const fileList = document.getElementById('fileList');
+const uploadBtn = document.getElementById('uploadBtn');
+const toastWrap = document.getElementById('toastWrap');
+
+let selectedFiles = [];
+
+function showToast(type, title, message) {
+  const icons = { error: '⚠', success: '✓', info: 'ℹ' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `
+    <div class="toast-icon">${icons[type] || 'ℹ'}</div>
+    <div class="toast-content">
+      <div class="toast-title">${title}</div>
+      ${message ? `<div class="toast-msg">${message}</div>` : ''}
+    </div>
+  `;
+  toastWrap.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('hide');
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+  if (toastWrap.children.length > 3) toastWrap.firstElementChild.remove();
+}
+
+function validateFile(file) {
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if (!ALLOWED_EXT.includes(ext) && !ALLOWED_MIMES.includes(file.type)) {
+    return { valid: false, reason: 'Format tidak didukung' };
+  }
+  if (file.size > MAX_SIZE) {
+    return { valid: false, reason: `Melebihi ${MAX_SIZE_MB}MB` };
+  }
+  return { valid: true };
+}
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', (e) => {
+  e.preventDefault(); dropZone.classList.remove('dragover');
+  handleFiles(e.dataTransfer.files);
+});
+fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+function handleFiles(files) {
+  const incoming = Array.from(files);
+  if (!incoming.length) return;
+
+  let validCount = 0;
+  let invalidCount = 0;
+
+  fileList.innerHTML = '';
+  selectedFiles = [];
+
+  incoming.forEach((file) => {
+    const check = validateFile(file);
+    const id = 'file-' + Math.random().toString(36).substr(2, 9);
+    selectedFiles.push({ file, valid: check.valid, reason: check.reason, id });
+    
+    if (check.valid) validCount++;
+    else invalidCount++;
+
+    renderCard(file, check.valid, check.reason, id);
+  });
+
+  if (invalidCount > 0) showToast('error', `${invalidCount} File Ditolak`, 'Hanya format Gambar & MP3 yang diizinkan.');
+  if (validCount > 0) showToast('info', `${validCount} File Siap`, 'Silakan klik tombol Upload di bawah.');
+
+  updateBtn();
+}
+
+function renderCard(file, isValid, reason, id) {
+  const isImage = file.type.startsWith('image/');
+  const card = document.createElement('div');
+  card.className = `card-item ${isValid ? '' : 'error-item'}`;
+  card.id = id;
+
+  const iconBox = document.createElement('div');
+  iconBox.className = 'item-icon';
+  if (isImage && isValid) {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(file);
+    iconBox.appendChild(img);
+  } else {
+    iconBox.innerHTML = isValid 
+      ? `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`;
+  }
+
+  const info = document.createElement('div');
+  info.className = 'item-info';
+  info.innerHTML = `
+    <div class="item-name">${file.name}</div>
+    <div class="item-sub ${isValid ? '' : 'error'}">${isValid ? (isImage ? 'Gambar' : 'Audio MP3') : reason}</div>
+  `;
+
+  const arrow = document.createElement('div');
+  arrow.className = 'item-arrow';
+  arrow.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>`;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'progress-overlay';
+  overlay.innerHTML = `
+    <div class="progress-text">0%</div>
+    <div class="progress-track"><div class="progress-fill"></div></div>
+  `;
+
+  card.appendChild(iconBox);
+  card.appendChild(info);
+  card.appendChild(arrow);
+  card.appendChild(overlay);
+  
+  fileList.appendChild(card);
+}
+
+function updateBtn() {
+  const validCount = selectedFiles.filter(f => f.valid).length;
+  uploadBtn.disabled = validCount === 0;
+  uploadBtn.innerHTML = validCount > 0 
+    ? `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg> Upload ${validCount} File`
+    : `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg> Upload Sekarang`;
+}
+
+uploadBtn.addEventListener('click', async () => {
+  const validEntries = selectedFiles.filter(e => e.valid);
+  if (!validEntries.length) return;
+
+  uploadBtn.disabled = true;
+  uploadBtn.innerHTML = 'Memproses...';
+
+  let successCount = 0;
+  let failCount = 0;
+
+  for (const entry of validEntries) {
+    const card = document.getElementById(entry.id);
+    const overlay = card.querySelector('.progress-overlay');
+    const percentText = card.querySelector('.progress-text');
+    const fill = card.querySelector('.progress-fill');
+    const itemSub = card.querySelector('.item-sub');
+    const arrow = card.querySelector('.item-arrow');
+
+    overlay.classList.add('active');
+
+    try {
+      const result = await uploadOne(entry.file, (pct) => {
+        percentText.textContent = pct + '%';
+        fill.style.width = pct + '%';
+      });
+
+      const url = extractUrl(result);
+      if (!url) throw new Error('URL tidak ditemukan');
+
+      overlay.classList.remove('active');
+      itemSub.textContent = url;
+      itemSub.className = 'item-sub url';
+      itemSub.style.cursor = 'pointer';
+      itemSub.onclick = () => window.open(url, '_blank');
+      itemSub.style.textDecoration = 'underline';
+      
+      arrow.innerHTML = '';
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'btn-copy';
+      copyBtn.textContent = 'Copy';
+      copyBtn.onclick = (e) => {
+        e.stopPropagation();
+        navigator.clipboard.writeText(url).then(() => {
+          copyBtn.textContent = '✓';
+          setTimeout(() => copyBtn.textContent = 'Copy', 2000);
+        });
+      };
+      arrow.appendChild(copyBtn);
+      
+      card.style.borderColor = 'rgba(48, 209, 88, 0.4)';
+      successCount++;
+
+    } catch (err) {
+      overlay.classList.remove('active');
+      itemSub.textContent = 'Gagal: ' + (err.message || 'Error');
+      itemSub.className = 'item-sub error';
+      card.classList.add('error-item');
+      failCount++;
+    }
+  }
+
+  uploadBtn.innerHTML = 'Upload Lagi';
+  uploadBtn.disabled = false;
+
+  if (successCount > 0 && failCount === 0) showToast('success', 'Berhasil!', `${successCount} file berhasil diupload.`);
+  else if (successCount > 0) showToast('info', 'Selesai', `${successCount} berhasil, ${failCount} gagal.`);
+  else showToast('error', 'Gagal', 'Semua file gagal diupload.');
+});
+
+function uploadOne(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', UPLOAD_URL);
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        onProgress(Math.min(100, Math.round((e.loaded / e.total) * 100)));
+      }
+    };
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { resolve(JSON.parse(xhr.responseText)); }
+        catch { reject(new Error('Respons bukan JSON')); }
+      } else {
+        reject(new Error(`HTTP ${xhr.status}`));
+      }
+    };
+
+    xhr.onerror = () => reject(new Error('Koneksi gagal'));
+    
+    const fd = new FormData();
+    fd.append('files[]', file);
+    xhr.send(fd);
+  });
+}
+
+function extractUrl(data) {
+  if (!data) return null;
+  if (typeof data === 'string') return data;
+  const str = JSON.stringify(data);
+  const match = str.match(/https?:\/\/[^"\\]+/);
+  return match ? match[0] : null;
+}
+</script>
 </body>
 </html>
