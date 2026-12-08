@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090711">
+  <meta name="description" content="Vortex Uploader - Upload image and audio files to direct URLs.">
+  <title>Vortex Uploader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <div class="ambient"></div>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">V</span><span>VORTEX <b>UPLOADER</b><small>MEDIA HOSTING CENTER</small></span></a>
+    <span class="online"><i></i> SYSTEM ONLINE</span>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">✦ SIMPLE · FAST · DIRECT</div>
+      <h1>UPLOAD YOUR<br><span>MEDIA FILES.</span></h1>
+      <p>Unggah gambar atau audio, lalu dapatkan direct URL yang siap digunakan di mana saja.</p>
+    </section>
+
+    <section class="upload-card">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-kind="image" type="button"><span>▧</span> IMAGE</button>
+        <button class="tab" data-kind="audio" type="button"><span>♫</span> AUDIO</button>
+      </div>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Pilih atau jatuhkan file">
+        <div class="upload-icon" id="uploadIcon">↥</div>
+        <h2 id="dropTitle">Drop your image here</h2>
+        <p id="dropHint">atau klik untuk memilih file dari perangkat</p>
+        <span class="formats" id="formats">JPG · JPEG · PNG · WEBP · GIF · Maks. 10 MB</span>
+        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        <button class="choose-btn" id="chooseBtn" type="button">PILIH FILE</button>
+      </div>
+
+      <div class="file-preview" id="filePreview" hidden>
+        <div class="file-info">
+          <div class="file-symbol" id="fileSymbol">▧</div>
+          <div class="file-text"><strong id="fileName">file.png</strong><small id="fileSize">0 KB</small></div>
+          <button id="removeFile" class="remove-btn" type="button" aria-label="Hapus file">×</button>
+        </div>
+        <img id="imagePreview" alt="Preview gambar" hidden>
+        <audio id="audioPreview" controls hidden></audio>
+        <div class="progress-track"><div id="progressBar"></div></div>
+        <div class="progress-label"><span id="progressText">Siap diunggah</span><span id="progressPercent">0%</span></div>
+        <button id="uploadBtn" class="upload-btn" type="button">UPLOAD SEKARANG <span>↗</span></button>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <div class="result-heading"><span>✓</span><div><strong>UPLOAD BERHASIL</strong><small>File kamu sudah tersedia secara online.</small></div></div>
+        <div class="url-row"><input id="resultUrl" readonly aria-label="URL hasil upload"><button id="copyBtn" type="button">COPY</button></div>
+        <div class="result-actions"><a id="openUrl" href="#" target="_blank" rel="noopener">BUKA FILE ↗</a><button id="uploadAnother" type="button">UPLOAD LAGI</button></div>
+      </div>
+      <p class="notice" id="notice" role="status">Jangan unggah file pribadi atau file yang tidak kamu miliki hak untuk membagikannya.</p>
+    </section>
+
+    <section class="features">
+      <div><span>01</span><b>DIRECT URL</b><small>Link langsung ke file</small></div>
+      <div><span>02</span><b>FAST CDN</b><small>Distribusi melalui CDN</small></div>
+      <div><span>03</span><b>EASY API</b><small>Integrasi lintas bahasa</small></div>
+    </section>
+
+    <section class="api-note">
+      <div><span class="eyebrow">DEVELOPER CORNER</span><h2>READY FOR YOUR PROJECT?</h2><p>Endpoint penandatangan upload tersedia di <code>/api/sign</code>. Contoh integrasi PHP, cURL, Python, dan JavaScript dapat dibuat setelah domain Vercel kamu aktif.</p></div>
+      <span class="api-badge">REST API</span>
+    </section>
+  </main>
+  <footer>© 2026 VORTEX UPLOADER <span>POWERED BY CLOUDINARY</span></footer>
+  <script src="/public/script.js" defer></script>
+</body>
+</html>
